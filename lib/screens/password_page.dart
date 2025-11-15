@@ -1,4 +1,4 @@
-import 'package:Boor_bi/main.dart';
+import 'package:AmNa/main.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -33,7 +33,7 @@ class _PasswordPageState extends State<PasswordPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFCE00B6),
+      backgroundColor: const Color(0xFF6506ED),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -65,7 +65,7 @@ class _PasswordPageState extends State<PasswordPage> {
                 child: const Text("Valider"),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFFCE00B6),
+                  foregroundColor: const Color(0xFF6506ED),
                 ),
               )
             ],

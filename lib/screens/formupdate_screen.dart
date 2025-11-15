@@ -1,6 +1,6 @@
 // ---- edit_screen.dart ----
 import 'package:flutter/material.dart';
-import 'package:Boor_bi/models/dette.dart';
+import 'package:AmNa/models/dette.dart';
 
 class EditDebtScreen extends StatefulWidget {
   final Dette dette;
@@ -50,8 +50,8 @@ class _EditDebtScreenState extends State<EditDebtScreen> {
     return Scaffold(
       appBar: AppBar(
         iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text("Modifier dette", style: TextStyle(color: Colors.white)),
-        backgroundColor: const Color(0xFFCE00B6),
+        title: const Text("Modification", style: TextStyle(color: Colors.white)),
+        backgroundColor: Color(0xFF6506ED),
       ),
       body: Center(
         child: Padding(
@@ -87,7 +87,7 @@ class _EditDebtScreenState extends State<EditDebtScreen> {
                 ElevatedButton(
                   onPressed: _save,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFCE00B6),
+                    backgroundColor: Color(0xFF6506ED),
                     padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),

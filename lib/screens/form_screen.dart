@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:Boor_bi/models/dette.dart';
+import 'package:AmNa/models/dette.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -39,8 +39,8 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
     return Scaffold(
       appBar: AppBar(
         iconTheme: const IconThemeData(color: Colors.white),
-        backgroundColor: const Color(0xFFCE00B6),
-        title: const Text("Nouvelle dette", style: TextStyle(color: Colors.white)),
+        backgroundColor: Color(0xFF6506ED),
+        title: const Text("Nouveau", style: TextStyle(color: Colors.white)),
         centerTitle: true,
       ),
       body: Center(
@@ -89,7 +89,7 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
                 ElevatedButton(
                   onPressed: _save,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFCE00B6),
+                    backgroundColor: Color(0xFF6506ED),
                     padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),

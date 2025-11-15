@@ -1,8 +1,10 @@
-import 'package:Boor_bi/screens/formupdate_screen.dart';
+import 'package:AmNa/screens/export_pdf.dart';
+import 'package:AmNa/screens/formModal.dart';
+import 'package:AmNa/screens/formModifModal.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:Boor_bi/models/dette.dart';
-import 'form_screen.dart';
+import 'package:AmNa/models/dette.dart';
+import 'package:intl/intl.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,6 +15,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late Box<Dette> detteBox;
+
+  bool isHidden = false; 
 
   @override
   void initState() {
@@ -26,8 +30,8 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         iconTheme: const IconThemeData(color: Colors.white),
-        backgroundColor: const Color(0xFFCE00B6),
-        title: const Text("Dettes", style: TextStyle(color: Colors.white)),
+        backgroundColor: const Color(0xFF6506ED),
+        title: const Text("Comptabilité", style: TextStyle(color: Colors.white)),
         centerTitle: true,
       ),
       body: ValueListenableBuilder(
@@ -41,12 +45,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
           return Column(
             children: [
-              // Total
+              // TOTAL
               Container(
                 margin: const EdgeInsets.all(16),
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color.fromARGB(185, 206, 0, 182),
+                  color: const Color(0xFF6506ED),
                   borderRadius: BorderRadius.circular(25),
                 ),
                 child: Row(
@@ -55,11 +59,29 @@ class _HomeScreenState extends State<HomeScreen> {
                     const Text(
                       "Total",
                       style: TextStyle(
+                        color: Colors.white,
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(width: 6),
+
+                    // Bouton pour afficher/masquer le montant
+                    GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          isHidden = !isHidden;
+                        });
+                      },
+                      child: Icon(
+                        isHidden ? Icons.visibility : Icons.visibility_off,
+                        color: Colors.white,
+                        size: 30,
+                      ),
+                    ),
+
+                    const SizedBox(width: 2),
+
+                    // Montant affiché ou masqué
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 6,
@@ -70,9 +92,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        "$total FCFA",
+                        isHidden
+                            ? "${NumberFormat('#,##0', 'en_US').format(total).replaceAll(',', '.')} FCFA"
+                            : "••••••••••••••••",
                         style: const TextStyle(
-                          fontSize: 28,
+                          fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -80,31 +104,56 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.only(top: 10, bottom: 20),
+                child: ElevatedButton.icon(
+                  icon: const Icon(Icons.picture_as_pdf, color: Colors.white),
+                  label: const Text(
+                    "Télécharger en PDF",
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Color(0xFF6506ED),
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  onPressed: () {
+                    final dettes = detteBox.values.toList();
 
-              // Tableau paginé avec scroll
+                    if (dettes.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("Aucune donnée à exporter")),
+                      );
+                      return;
+                    }
+
+                    PdfService.exportDettesPdf(dettes);
+                  },
+                ),
+              ),
+
+              // TABLEAU
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(13),
                   child: SingleChildScrollView(
                     child: DataTableTheme(
                       data: DataTableThemeData(
-                        dataTextStyle: const TextStyle(
-                          fontSize: 10,
-                        ), // Texte dans les cellules
+                        dataTextStyle: const TextStyle(fontSize: 13),
                         headingTextStyle: const TextStyle(
-                          // Texte dans l’entête
-                          fontSize: 11,
+                          fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: Colors.black,
                         ),
                       ),
                       child: PaginatedDataTable(
-                        header: const Text("Liste des dettes"),
-                        rowsPerPage: 5,
-                        columnSpacing: 10,
+                        rowsPerPage: 10,
+                        columnSpacing: 18,
                         columns: const [
                           DataColumn(label: Text("Objet")),
-                          DataColumn(label: Text("Montant")),
+                          DataColumn(label: Text("Montant (FCFA)")),
                           DataColumn(label: Text("Date")),
                           DataColumn(label: Text("État")),
                           DataColumn(label: Text("Actions")),
@@ -121,16 +170,16 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
 
       floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFFCE00B6),
+        backgroundColor: const Color(0xFF6506ED),
         onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => AddDebtScreen(
-                onAdd: (newDette) {
-                  detteBox.add(newDette);
-                },
-              ),
+          showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              content: AddDebtModal(onAdd: (newDette) {
+                detteBox.add(newDette);
+                Navigator.pop(context);
+              }),
             ),
           );
         },
@@ -154,11 +203,11 @@ class DetteDataSource extends DataTableSource {
     return DataRow(
       cells: [
         DataCell(Text(dette.objet)),
-        DataCell(Text("${dette.montant}")),
+        DataCell(Text("${NumberFormat('#,##0', 'en_US').format(dette.montant).replaceAll(',', '.')}")),
         DataCell(Text(dette.date)),
         DataCell(
           Transform.scale(
-            scale: 0.6, // 1.0 = taille normale, 1.5 = 50% plus grand
+            scale: 0.6,
             child: Checkbox(
               value: dette.etat,
               onChanged: (val) {
@@ -173,20 +222,31 @@ class DetteDataSource extends DataTableSource {
             icon: const Icon(Icons.more_vert, color: Colors.black, size: 20),
             onSelected: (value) {
               if (value == 1) {
-                // Modifier
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => EditDebtScreen(
-                      dette: dette,
-                      onUpdate: () {
-                        notifyListeners(); // rafraîchit la table
-                      },
-                    ),
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
                   ),
+                  builder: (context) {
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        bottom: MediaQuery.of(context).viewInsets.bottom,
+                      ),
+                      child: EditDebtModal(
+                        dette: dette,
+                        onUpdate: () {
+                          notifyListeners();
+                          Navigator.pop(context);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("Modification réussie")),
+                          );
+                        },
+                      ),
+                    );
+                  },
                 );
               } else if (value == 2) {
-                // Supprimer
                 showDialog(
                   context: context,
                   builder: (ctx) => AlertDialog(
@@ -195,27 +255,17 @@ class DetteDataSource extends DataTableSource {
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.of(ctx).pop(),
-                        child: const Text(
-                          "Annuler",
-                          style: TextStyle(color: Colors.black),
-                        ),
+                        child: const Text("Annuler", style: TextStyle(color: Colors.black)),
                       ),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(
-                            255,
-                            210,
-                            14,
-                            0,
-                          ),
+                          backgroundColor: const Color.fromARGB(255, 210, 14, 0),
                         ),
                         onPressed: () {
                           dette.delete();
                           Navigator.of(ctx).pop();
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text("Suppression réussie"),
-                            ),
+                            const SnackBar(content: Text("Suppression réussie")),
                           );
                         },
                         child: const Icon(Icons.delete, color: Colors.white),
@@ -225,17 +275,14 @@ class DetteDataSource extends DataTableSource {
                 );
               }
             },
-            itemBuilder: (context) => [
-              const PopupMenuItem<int>(
+            itemBuilder: (context) => const [
+              PopupMenuItem<int>(
                 value: 1,
                 child: Icon(Icons.edit, color: Colors.blue),
               ),
-              const PopupMenuItem<int>(
+              PopupMenuItem<int>(
                 value: 2,
-                child: Icon(
-                  Icons.delete,
-                  color: Color.fromARGB(255, 210, 14, 0),
-                ),
+                child: Icon(Icons.delete, color: Color.fromARGB(255, 210, 14, 0)),
               ),
             ],
           ),

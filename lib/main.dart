@@ -1,7 +1,7 @@
-import 'package:Boor_bi/models/dette.dart';
-import 'package:Boor_bi/screens/liste_screen.dart';
-import 'package:Boor_bi/screens/login.dart';
-import 'package:Boor_bi/screens/password_page.dart';
+import 'package:AmNa/models/dette.dart';
+import 'package:AmNa/screens/liste_screen.dart';
+import 'package:AmNa/screens/login.dart';
+import 'package:AmNa/screens/password_page.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -27,10 +27,11 @@ class BoorBiApp extends StatelessWidget {
     bool isFirstLaunch = settingsBox.get('isFirstLaunch', defaultValue: true);
 
     return MaterialApp(
-      title: 'Boor_bi',
+      title: 'AmNa',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(primarySwatch: Colors.teal),
-      home: isFirstLaunch ? const PasswordPage() : const LoginPage(),
+      // home: isFirstLaunch ? const PasswordPage() : const LoginPage(),
+      home: isFirstLaunch ? const PasswordPage() : const HomePage(),
     );
   }
 }
@@ -42,12 +43,12 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFCE00B6), // couleur de fond violet
+      backgroundColor: const Color(0xFF6506ED), // couleur de fond violet
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Logo Boor_bi (image avec slogan intégré)
+            // Logo AmNa (image avec slogan intégré)
             Image.asset(
               'assets/images/boorBi.png', // chemin de l’image
               width: 250,
@@ -62,14 +63,14 @@ class HomePage extends StatelessWidget {
                     MaterialPageRoute(builder: (context) => const HomeScreen()));
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00DBDB), // cyan
+                backgroundColor: const Color(0xFFEAE413), // cyan
                 foregroundColor: Colors.black, // texte et icône en noir
                 padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(30),
                 ),
               ),
-              icon: const Icon(Icons.attach_money_rounded, size: 24),
+              icon: const Icon(Icons.receipt_long, size: 24),
               label: const Text(
                 "Démarrer",
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
